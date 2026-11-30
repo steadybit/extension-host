@@ -1,5 +1,14 @@
 # Changelog
 
+## v1.10.2
+
+- build(deps): bump github.com/steadybit/extension-kit
+- chore(deps): update runc to v1.6.0
+- chore: ignore CVE-2026-39821 for runc until a stable release bumps golang.org/x/net
+- chore: remove invalid artifacthub.io/images annotation
+- chore: stop passing the unused token to ghcr-cleanup (#310)
+- feat: report the BIOS UUID of the host as host.bios.uuid (#309)
+
 ## v1.10.1
 
 - build(deps): bump github.com/KimMachineGun/automemlimit
