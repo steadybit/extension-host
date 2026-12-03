@@ -168,6 +168,10 @@ func TestWithMinikube(t *testing.T) {
 			Test: testNetworkDelayTcpPsh,
 		},
 		{
+			Name: "network delay with too many exclude ports",
+			Test: testNetworkDelayTooManyExcludePorts,
+		},
+		{
 			Name: "network blackhole",
 			Test: testNetworkBlackhole,
 		},
@@ -1168,6 +1172,28 @@ func rootQdiscKind(t assert.TestingT, m *e2e.Minikube, ifc string) string {
 		return fields[1]
 	}
 	return ""
+}
+
+// 1000 scattered single exclude ports need about 4000 tc commands, more than an
+// interface supports: the attack must be refused at Prepare, before it touches the
+// host, instead of starting without effect and failing at Stop.
+func testNetworkDelayTooManyExcludePorts(t *testing.T, m *e2e.Minikube, e *e2e.Extension) {
+	var ports []string
+	for i := 0; i < 1000; i++ {
+		ports = append(ports, strconv.Itoa(20001+2*i)) // not adjacent, so they cannot merge into ranges
+	}
+	config := map[string]any{
+		"duration":     10000,
+		"networkDelay": 200,
+		"excludePort":  ports,
+	}
+
+	action, err := e.RunAction(exthost.BaseActionID+".network_delay", getTarget(m), config, defaultExecutionContext)
+	defer func() { _ = action.Cancel() }()
+	require.ErrorContains(t, err, "tc commands per network interface")
+	require.ErrorContains(t, err, "use port ranges")
+
+	requireAllSidecarsCleanedUp(t, m, e)
 }
 
 func testNetworkDelayTcpPsh(t *testing.T, m *e2e.Minikube, e *e2e.Extension) {
