@@ -65,25 +65,7 @@ func main() {
 	// for your extension. You might want to change these because the names do not fit, or because
 	// you do not have a need for all of them.
 	discovery_kit_sdk.Register(exthost.NewHostDiscovery())
-	action_kit_sdk.RegisterAction(exthost.NewStressCpuAction(r))
-	action_kit_sdk.RegisterAction(exthost.NewCpuSpeedAction())
-	action_kit_sdk.RegisterAction(exthost.NewStressMemoryAction(r))
-	action_kit_sdk.RegisterAction(exthost.NewStressIoAction(r))
-	action_kit_sdk.RegisterAction(exthost.NewTimetravelAction(r))
-	action_kit_sdk.RegisterAction(exthost.NewStopProcessAction())
-	action_kit_sdk.RegisterAction(exthost.NewShutdownAction())
-	action_kit_sdk.RegisterAction(exthost.NewNetworkBlackholeContainerAction(r))
-	action_kit_sdk.RegisterAction(exthost.NewNetworkTcpResetAction(r))
-	action_kit_sdk.RegisterAction(exthost.NewNetworkLimitBandwidthContainerAction(r))
-	action_kit_sdk.RegisterAction(exthost.NewNetworkCorruptPackagesContainerAction(r))
-	action_kit_sdk.RegisterAction(exthost.NewNetworkDelayContainerAction(r))
-	action_kit_sdk.RegisterAction(exthost.NewNetworkDNSErrorInjectionAction(r))
-	action_kit_sdk.RegisterAction(exthost.NewNetworkDelayDependencyAction(r))
-	action_kit_sdk.RegisterAction(exthost.NewNetworkHttpAbortDependencyAction(r))
-	action_kit_sdk.RegisterAction(exthost.NewNetworkBlockDnsContainerAction(r))
-	action_kit_sdk.RegisterAction(exthost.NewNetworkPackageLossContainerAction(r))
-	action_kit_sdk.RegisterAction(exthost.NewFillDiskHostAction(r))
-	action_kit_sdk.RegisterAction(exthost.NewFillMemoryHostAction(r))
+	registerActions(r)
 
 	exthttp.RegisterRevisionedHandler("/", getExtensionList)
 
@@ -108,6 +90,28 @@ func main() {
 type ExtensionListResponse struct {
 	action_kit_api.ActionList       `json:",inline"`
 	discovery_kit_api.DiscoveryList `json:",inline"`
+}
+
+func registerActions(r ociruntime.OciRuntime) {
+	action_kit_sdk.RegisterAction(exthost.NewStressCpuAction(r))
+	action_kit_sdk.RegisterAction(exthost.NewCpuSpeedAction())
+	action_kit_sdk.RegisterAction(exthost.NewStressMemoryAction(r))
+	action_kit_sdk.RegisterAction(exthost.NewStressIoAction(r))
+	action_kit_sdk.RegisterAction(exthost.NewTimetravelAction(r))
+	action_kit_sdk.RegisterAction(exthost.NewStopProcessAction())
+	action_kit_sdk.RegisterAction(exthost.NewShutdownAction())
+	action_kit_sdk.RegisterAction(exthost.NewNetworkBlackholeContainerAction(r))
+	action_kit_sdk.RegisterAction(exthost.NewNetworkTcpResetAction(r))
+	action_kit_sdk.RegisterAction(exthost.NewNetworkLimitBandwidthContainerAction(r))
+	action_kit_sdk.RegisterAction(exthost.NewNetworkCorruptPackagesContainerAction(r))
+	action_kit_sdk.RegisterAction(exthost.NewNetworkDelayContainerAction(r))
+	action_kit_sdk.RegisterAction(exthost.NewNetworkDNSErrorInjectionAction(r))
+	action_kit_sdk.RegisterAction(exthost.NewNetworkDelayDependencyAction(r))
+	action_kit_sdk.RegisterAction(exthost.NewNetworkHttpAbortDependencyAction(r))
+	action_kit_sdk.RegisterAction(exthost.NewNetworkBlockDnsContainerAction(r))
+	action_kit_sdk.RegisterAction(exthost.NewNetworkPackageLossContainerAction(r))
+	action_kit_sdk.RegisterAction(exthost.NewFillDiskHostAction(r))
+	action_kit_sdk.RegisterAction(exthost.NewFillMemoryHostAction(r))
 }
 
 func getExtensionList() ExtensionListResponse {
