@@ -40,7 +40,7 @@ func definedGroups(desc action_kit_api.ActionDescription) []string {
 }
 
 func TestParameterGroups(t *testing.T) {
-	trafficFilter := []string{"hostname", "ip", "port", "excludeHostname", "excludeIp", "networkInterface"}
+	trafficFilter := []string{"hostname", "ip", "port", "excludeHostname", "excludeIp", "excludePort", "networkInterface"}
 	dependencyFilter := []string{"ip", "port", "excludeIp", "attackLocalhost"}
 
 	tests := []struct {
@@ -50,7 +50,7 @@ func TestParameterGroups(t *testing.T) {
 		defined []string
 	}{
 		{"blackhole", NewNetworkBlackholeContainerAction(nil).Describe(),
-			map[string][]string{groupTrafficFilter: {"hostname", "ip", "port", "excludeHostname", "excludeIp", "blockLocalhost"}}, []string{groupTrafficFilter}},
+			map[string][]string{groupTrafficFilter: {"hostname", "ip", "port", "excludeHostname", "excludeIp", "excludePort", "blockLocalhost"}}, []string{groupTrafficFilter}},
 		{"delay", NewNetworkDelayContainerAction(nil).Describe(),
 			map[string][]string{groupTrafficFilter: append(append([]string{}, trafficFilter...), "tcpDataPacketsOnly")}, []string{groupTrafficFilter}},
 		{"loss", NewNetworkPackageLossContainerAction(nil).Describe(),
@@ -60,7 +60,7 @@ func TestParameterGroups(t *testing.T) {
 		{"bandwidth", NewNetworkLimitBandwidthContainerAction(nil).Describe(),
 			map[string][]string{groupTrafficFilter: trafficFilter}, []string{groupTrafficFilter}},
 		{"tcpReset", NewNetworkTcpResetAction(nil).Describe(),
-			map[string][]string{groupTrafficFilter: {"ip", "port", "excludeHostname", "excludeIp", "networkInterface", "attackLocalhost"}}, []string{groupTrafficFilter}},
+			map[string][]string{groupTrafficFilter: {"ip", "port", "excludeHostname", "excludeIp", "excludePort", "networkInterface", "attackLocalhost"}}, []string{groupTrafficFilter}},
 		{"dependencyDelay", NewNetworkDelayDependencyAction(nil).Describe(),
 			map[string][]string{groupTrafficFilter: dependencyFilter}, []string{groupTrafficFilter}},
 		{"dependencyHttpAbort", NewNetworkHttpAbortDependencyAction(nil).Describe(),
