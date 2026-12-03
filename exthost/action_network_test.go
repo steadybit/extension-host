@@ -24,6 +24,8 @@ func TestMapToExecutionContextWithoutExecutionContext(t *testing.T) {
 }
 
 func TestMapToNetworkFilterExcludeIp(t *testing.T) {
+	disableRunc := config.Config.DisableRunc
+	t.Cleanup(func() { config.Config.DisableRunc = disableRunc })
 	config.Config.DisableRunc = true
 
 	tests := []struct {
@@ -131,6 +133,8 @@ func Test_dependency_portsHaveNoDefault(t *testing.T) {
 }
 
 func TestMapToNetworkFilterExcludePort(t *testing.T) {
+	disableRunc := config.Config.DisableRunc
+	t.Cleanup(func() { config.Config.DisableRunc = disableRunc })
 	config.Config.DisableRunc = true
 
 	tests := []struct {
@@ -161,9 +165,21 @@ func TestMapToNetworkFilterExcludePort(t *testing.T) {
 			wantExcluded: []string{"0.0.0.0/0 8080 # parameters", "10.0.0.0/8 # parameters", "::/0 8080 # parameters"},
 		},
 		{
+			name: "overlapping, adjacent, duplicate and padded ranges are merged",
+			actionConfig: map[string]any{
+				"excludePort": []any{"8050-8200", "8000-8100", "8201", "22", " 22 ", "9000 - 9001"},
+			},
+			wantExcluded: []string{"0.0.0.0/0 22 # parameters", "0.0.0.0/0 8000-8201 # parameters", "0.0.0.0/0 9000-9001 # parameters", "::/0 22 # parameters", "::/0 8000-8201 # parameters", "::/0 9000-9001 # parameters"},
+		},
+		{
+			name:         "ranges adding up to all ports are rejected",
+			actionConfig: map[string]any{"excludePort": []any{"1-30000", "30001-65534"}},
+			wantErr:      "excluding all ports",
+		},
+		{
 			name:         "invalid excludePort is rejected",
 			actionConfig: map[string]any{"excludePort": []any{"not-a-port"}},
-			wantErr:      "invalid port range",
+			wantErr:      "invalid exclude port: invalid port range",
 		},
 		{
 			name:         "excluding all ports is rejected",
@@ -195,4 +211,13 @@ func TestMapToNetworkFilterExcludePort(t *testing.T) {
 			require.ElementsMatch(t, tt.wantExcluded, parameterExcludes)
 		})
 	}
+}
+
+func Test_packetLevelOnlyParametersSet(t *testing.T) {
+	require.Empty(t, packetLevelOnlyParametersSet(map[string]interface{}{"excludePort": []any{""}, "hostname": []any{"example.com"}}))
+	require.Equal(t, []string{"Exclude Hostnames", "Exclude Ports", "Network Interface"}, packetLevelOnlyParametersSet(map[string]interface{}{
+		"excludeHostname":  []any{"example.com"},
+		"excludePort":      []any{"22"},
+		"networkInterface": []any{"eth0"},
+	}))
 }
