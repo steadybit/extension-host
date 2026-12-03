@@ -19,7 +19,7 @@ concurrency:
 
 jobs:
   extension-ci:
-    uses: steadybit/extension-kit/.github/workflows/reusable-extension-ci.yml@main # NOSONAR githubactions:S7637 - our own action
+    uses: steadybit/extension-kit/.github/workflows/reusable-extension-ci.yml@ci/parallel-docker-build # NOSONAR githubactions:S7637 - our own action
     with:
       runs_on: steadybit_runner_ubuntu_latest_4cores_16GB_ARM
       run_make_prepare_audit: true
