@@ -18,9 +18,9 @@ Learn about the capabilities of this extension in our [Reliability Hub](https://
 | `STEADYBIT_EXTENSION_HOSTNAME`                           | discovery.hostnameFromKubernetes   | Hostname reported for the host target. The chart sets it to the Kubernetes node name when `discovery.hostnameFromKubernetes` is true; otherwise the OS hostname is used.                                                      | false    |         |
 | `STEADYBIT_EXTENSION_DISABLE_RUNC`                       |                                    | Run attack helpers directly (via `nsenter`) instead of inside a `runc`-managed container.                                                                                                                                     | false    | false   |
 | `STEADYBIT_EXTENSION_NETWORK_STRICT_ROOT_QDISC`          |                                    | When true, refuse network attacks on interfaces whose root qdisc isn't `noqueue`; when false, snapshot the root qdisc tree and replay it on revert (preserving cloud-tuned state).                                            | false    | true    |
-| `STEADYBIT_EXTENSION_FILL_MEMORY_RESERVE`                |                                    | Memory the "Fill Memory" attack always leaves available so the host OS and (on Kubernetes) the kubelet stay responsive. Accepts suffixes K/M/G or %.                                                                          | false    | 512MiB  |
-| `STEADYBIT_EXTENSION_FILL_MEMORY_OOM_SCORE_ADJ`          |                                    | oom_score_adj applied to the "Fill Memory" process. The default sits just above the agent/extension-host, so the fill is OOM-killed before the Steadybit tooling if memory is exhausted.                                      | false    | -996    |
-| `STEADYBIT_EXTENSION_TLS_INTERCEPT_CA_CERT`         | `tlsIntercept.existingSecret`                                | PEM CA certificate enabling 'Intercept Outgoing HTTP Request' to synthesize responses for **HTTPS** dependencies, 'Slow Outgoing HTTP(s) Dependency' to delay each HTTPS request, and the L7 mode of 'Reset TCP/HTTP(s) Connection' to reset each HTTPS request. Test environments only — see below. | no      |         |
+| `STEADYBIT_EXTENSION_FILL_MEMORY_RESERVE`                |                                    | Memory the "Fill memory" attack always leaves available so the host OS and (on Kubernetes) the kubelet stay responsive. Accepts suffixes K/M/G or %.                                                                          | false    | 512MiB  |
+| `STEADYBIT_EXTENSION_FILL_MEMORY_OOM_SCORE_ADJ`          |                                    | oom_score_adj applied to the "Fill memory" process. The default sits just above the agent/extension-host, so the fill is OOM-killed before the Steadybit tooling if memory is exhausted.                                      | false    | -996    |
+| `STEADYBIT_EXTENSION_TLS_INTERCEPT_CA_CERT`         | `tlsIntercept.existingSecret`                                | PEM CA certificate enabling 'Intercept outgoing HTTP request' to synthesize responses for **HTTPS** dependencies, 'Slow outgoing HTTP(s) dependency' to delay each HTTPS request, and the L7 mode of 'Reset TCP/HTTP(s) connection' to reset each HTTPS request. Test environments only — see below. | no      |         |
 | `STEADYBIT_EXTENSION_TLS_INTERCEPT_CA_KEY`          | `tlsIntercept.existingSecret`                                | PEM private key matching the CA certificate.                                                                              | no      |         |
 
 Beyond the settings above, this extension supports the configuration common to all Steadybit
@@ -97,7 +97,7 @@ helm upgrade steadybit-extension-host \
     steadybit-extension-host/steadybit-extension-host
 ```
 
-### Linux Package
+### Linux package
 
 Please use
 our [agent-linux.sh script](https://docs.steadybit.com/install-and-configure/install-agent/install-on-linux-hosts)
@@ -119,7 +119,7 @@ non-root user on a read-only root file-system and will, by default, if deployed 
 
 In order to execute certain actions the extension needs extended capabilities, see details below.
 
-### Resource Attacks
+### Resource attacks
 
 The resource attacks are starting processes in the target containers cgroup/namespaces using [runc (APL2.0)](https://github.com/opencontainers/runc) for this the following capabilities are needed: `CAP_SYS_CHROOT`, `CAP_SYS_ADMIN`, `CAP_SYS_PTRACE`, `CAP_NET_BIND_SERVICE`, `CAP_DAC_OVERRIDE`, `CAP_SETUID`, `CAP_SETGID`, `CAP_AUDIT_WRITE`, `CAP_KILL`.
 These processes are executed with the root user, but are short-lived and terminated after the attack is finished.
@@ -132,7 +132,7 @@ For the fill memory [memfill (MIT)](https://github.com/steadybit/memfill) is use
 
 All needed binaries are included in the extension container image.
 
-### Network Attacks
+### Network attacks
 
 The network attacks are starting processes in the target containers network namespaces using [runc (APL2.0)](https://github.com/opencontainers/runc) for this the following capabilities are needed: `CAP_NET_ADMIN`, `CAP_NET_RAW`, `CAP_BPF`, `CAP_SYS_CHROOT`, `CAP_SYS_ADMIN`, `CAP_SYS_PTRACE`, `CAP_NET_BIND_SERVICE`, `CAP_DAC_OVERRIDE`, `CAP_SETUID`, `CAP_SETGID`, `CAP_AUDIT_WRITE`, `CAP_KILL`.
 These processes are executed with the root user, but are short-lived and terminated after the attack is finished.
@@ -141,7 +141,7 @@ Under the hood start `ip` or `tc` is used to reconfigure the network stack and `
 
 All needed binaries are included in the extension container image.
 
-## Removing some of the capabilities in Kubernetes/Containers
+## Removing some of the capabilities in Kubernetes/containers
 
 In case you want to reduce the default capabilities of this extension, remove them from the helm values and use a custom image which doesn't set the capability on the executable.
 A customer image can be built using the following Dockerfile:
@@ -170,7 +170,7 @@ extension in privileged mode (this also flips the managed `SecurityContextConstr
 --set privileged=true
 ```
 
-## Version and Revision
+## Version and revision
 
 The version and revision of the extension:
 - are printed during the startup of the extension
@@ -192,12 +192,12 @@ it cannot, the request gets a `502` from the proxy itself: the TLS handshake to
 the dependency is aborted, so the dependency never sees the request, and it is
 not counted as a fault.
 
-The same CA lets `Slow Outgoing HTTP(s) Dependency` delay **each** HTTPS
+The same CA lets `Slow outgoing HTTP(s) dependency` delay **each** HTTPS
 request, with **Percentage** per request. Without it, HTTPS connections are not
 decrypted, so the delay is decided once per connection and applies only before
 its first request.
 
-It also lets the L7 mode of `Reset TCP/HTTP(s) Connection` reset **each** HTTPS
+It also lets the L7 mode of `Reset TCP/HTTP(s) connection` reset **each** HTTPS
 request, with **Percentage** per request: on HTTP/2 the request's stream is
 reset and the connection stays open, on HTTP/1.1 the connection is closed.
 Most HTTP/1.1 clients silently resend a request whose reused connection closed
@@ -251,7 +251,7 @@ extraEnv:
 ```
 
 For test environments, an experiment can forward without verifying the
-dependency at all: enable **Skip Dependency Certificate Verification** in the
+dependency at all: enable **Skip dependency certificate verification** in the
 attack's advanced settings. It applies to that experiment only;
 `STEADYBIT_EXTENSION_INSECURE_SKIP_VERIFY` does not affect the proxy.
 

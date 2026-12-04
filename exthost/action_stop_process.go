@@ -50,7 +50,7 @@ func (a *stopProcessAction) NewEmptyState() StopProcessActionState {
 func (a *stopProcessAction) Describe() action_kit_api.ActionDescription {
 	return action_kit_api.ActionDescription{
 		Id:          stopProcessActionID,
-		Label:       "Stop Processes",
+		Label:       "Stop processes",
 		Description: "Stops targeted processes in the given duration.",
 		Version:     extbuild.GetSemverVersionStringOrUnknown(),
 		Icon:        new(stopProcessIcon),
@@ -58,7 +58,7 @@ func (a *stopProcessAction) Describe() action_kit_api.ActionDescription {
 			TargetType:         targetID,
 			SelectionTemplates: new(targetSelectionTemplates),
 		}),
-		Technology:  new("Linux Host"),
+		Technology:  new("Linux host"),
 		Category:    new("State"),
 		Kind:        action_kit_api.Attack,
 		TimeControl: action_kit_api.TimeControlExternal,

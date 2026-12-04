@@ -41,7 +41,7 @@ func (l *shutdownAction) NewEmptyState() ActionState {
 func (l *shutdownAction) Describe() action_kit_api.ActionDescription {
 	return action_kit_api.ActionDescription{
 		Id:          shutdownActionID,
-		Label:       "Trigger Shutdown Host",
+		Label:       "Trigger shutdown host",
 		Description: "Triggers a reboot or shutdown of the host.",
 		Version:     extbuild.GetSemverVersionStringOrUnknown(),
 		Icon:        new(shutdownIcon),
@@ -52,7 +52,7 @@ func (l *shutdownAction) Describe() action_kit_api.ActionDescription {
 			// A template can be used to pre-fill a selection
 			SelectionTemplates: &targetSelectionTemplates,
 		}),
-		Technology: new("Linux Host"),
+		Technology: new("Linux host"),
 		// Category for the targets to appear in
 		Category: new("State"),
 

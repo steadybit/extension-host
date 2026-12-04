@@ -41,7 +41,7 @@ func getStressIoDescription() action_kit_api.ActionDescription {
 			// A template can be used to pre-fill a selection
 			SelectionTemplates: &targetSelectionTemplates,
 		}),
-		Technology: new("Linux Host"),
+		Technology: new("Linux host"),
 		// Category for the targets to appear in
 		Category: new("Resource"),
 
@@ -106,7 +106,7 @@ func getStressIoDescription() action_kit_api.ActionDescription {
 			{
 				Name:         "path",
 				Label:        "Path",
-				Description:  new("Path where the IO should be inflicted"),
+				Description:  new("Path where the IO should be inflicted."),
 				Type:         action_kit_api.ActionParameterTypeString,
 				DefaultValue: new("/"),
 				Required:     new(true),

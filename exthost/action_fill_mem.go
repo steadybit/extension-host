@@ -52,7 +52,7 @@ func (a *fillMemoryAction) NewEmptyState() FillMemoryActionState {
 func (a *fillMemoryAction) Describe() action_kit_api.ActionDescription {
 	return action_kit_api.ActionDescription{
 		Id:          fmt.Sprintf("%s.fill_mem", BaseActionID),
-		Label:       "Fill Memory",
+		Label:       "Fill memory",
 		Description: "Fills the memory of the host for the given duration.",
 		Version:     extbuild.GetSemverVersionStringOrUnknown(),
 		Icon:        new(fillMemoryIcon),
@@ -60,7 +60,7 @@ func (a *fillMemoryAction) Describe() action_kit_api.ActionDescription {
 			TargetType:         targetID,
 			SelectionTemplates: &targetSelectionTemplates,
 		},
-		Technology:  new("Linux Host"),
+		Technology:  new("Linux host"),
 		Category:    new("Resource"),
 		Kind:        action_kit_api.Attack,
 		TimeControl: action_kit_api.TimeControlExternal,
@@ -123,7 +123,7 @@ func (a *fillMemoryAction) Describe() action_kit_api.ActionDescription {
 			},
 			{
 				Name:         "failOnOomKill",
-				Label:        "Fail on OOM Kill",
+				Label:        "Fail on OOM kill",
 				Description:  new("Should an OOM kill be considered a failure?"),
 				Type:         action_kit_api.ActionParameterTypeBoolean,
 				DefaultValue: new("false"),
@@ -165,7 +165,7 @@ func (a *fillMemoryAction) Prepare(ctx context.Context, state *FillMemoryActionS
 
 	initProcess, err := ociruntime.ReadLinuxProcessInfo(ctx, 1, specs.PIDNamespace)
 	if err != nil {
-		return nil, extension_kit.ToError("Failed to prepare fill memory settings.", err)
+		return nil, extension_kit.ToError("Failed to prepare fill memory settings", err)
 	}
 
 	state.TargetProcess = initProcess
