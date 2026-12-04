@@ -84,7 +84,7 @@ func (a *stressAction) Prepare(ctx context.Context, state *StressActionState, re
 	if !isStressNgInstalled() {
 		return &action_kit_api.PrepareResult{
 			Error: new(action_kit_api.ActionKitError{
-				Title:  "Stress-ng is not installed!",
+				Title:  "stress-ng is not installed",
 				Status: extutil.Ptr(action_kit_api.Errored),
 			}),
 		}, nil
@@ -97,7 +97,7 @@ func (a *stressAction) Prepare(ctx context.Context, state *StressActionState, re
 
 	initProcess, err := ociruntime.ReadLinuxProcessInfo(ctx, 1, specs.PIDNamespace, specs.CgroupNamespace)
 	if err != nil {
-		return nil, extension_kit.ToError("Failed to prepare stress settings.", err)
+		return nil, extension_kit.ToError("Failed to prepare stress settings", err)
 	}
 
 	adaptCpuHosts(&opts)

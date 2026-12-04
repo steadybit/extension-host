@@ -165,7 +165,7 @@ func (a *fillMemoryAction) Prepare(ctx context.Context, state *FillMemoryActionS
 
 	initProcess, err := ociruntime.ReadLinuxProcessInfo(ctx, 1, specs.PIDNamespace)
 	if err != nil {
-		return nil, extension_kit.ToError("Failed to prepare fill memory settings.", err)
+		return nil, extension_kit.ToError("Failed to prepare fill memory settings", err)
 	}
 
 	state.TargetProcess = initProcess

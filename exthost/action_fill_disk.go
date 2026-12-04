@@ -196,7 +196,7 @@ func (a *fillDiskAction) Prepare(ctx context.Context, state *FillDiskActionState
 
 	initProcess, err := ociruntime.ReadLinuxProcessInfo(ctx, 1, specs.PIDNamespace)
 	if err != nil {
-		return nil, extension_kit.ToError("Failed to prepare fill disk settings.", err)
+		return nil, extension_kit.ToError("Failed to prepare fill disk settings", err)
 	}
 
 	state.Sidecar = diskfill.SidecarOpts{

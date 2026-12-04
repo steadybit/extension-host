@@ -140,7 +140,7 @@ func (a *networkAction) Prepare(ctx context.Context, state *NetworkActionState, 
 
 	initProcess, err := ociruntime.ReadLinuxProcessInfo(ctx, 1, specs.NetworkNamespace)
 	if err != nil {
-		return nil, extension_kit.ToError("Failed to read root process infos.", err)
+		return nil, extension_kit.ToError("Failed to read root process infos", err)
 	}
 
 	state.Sidecar = netfault.SidecarOpts{
@@ -155,12 +155,12 @@ func (a *networkAction) Prepare(ctx context.Context, state *NetworkActionState, 
 	}
 
 	if err := netfault.PreflightCheck(ctx, runner(a.ociRuntime, state.Sidecar), opts); err != nil {
-		return nil, extension_kit.ToError("Cannot start network attack.", err)
+		return nil, extension_kit.ToError("Cannot start network attack", err)
 	}
 
 	rawOpts, err := json.Marshal(opts)
 	if err != nil {
-		return nil, extension_kit.ToError("Failed to serialize network settings.", err)
+		return nil, extension_kit.ToError("Failed to serialize network settings", err)
 	}
 
 	state.NetworkOpts = rawOpts
@@ -171,7 +171,7 @@ func (a *networkAction) Prepare(ctx context.Context, state *NetworkActionState, 
 func (a *networkAction) Start(ctx context.Context, state *NetworkActionState) (*action_kit_api.StartResult, error) {
 	opts, err := a.optsDecoder(state.NetworkOpts)
 	if err != nil {
-		return nil, extension_kit.ToError("Failed to deserialize network settings.", err)
+		return nil, extension_kit.ToError("Failed to deserialize network settings", err)
 	}
 
 	result := action_kit_api.StartResult{Messages: &action_kit_api.Messages{
@@ -192,7 +192,7 @@ func (a *networkAction) Start(ctx context.Context, state *NetworkActionState) (*
 			}))
 			return &result, nil
 		}
-		return &result, extension_kit.ToError("Failed to apply network settings.", err)
+		return &result, extension_kit.ToError("Failed to apply network settings", err)
 	}
 
 	return &result, nil
@@ -201,11 +201,11 @@ func (a *networkAction) Start(ctx context.Context, state *NetworkActionState) (*
 func (a *networkAction) Stop(ctx context.Context, state *NetworkActionState) (*action_kit_api.StopResult, error) {
 	opts, err := a.optsDecoder(state.NetworkOpts)
 	if err != nil {
-		return nil, extension_kit.ToError("Failed to deserialize network settings.", err)
+		return nil, extension_kit.ToError("Failed to deserialize network settings", err)
 	}
 
 	if err := netfault.Revert(ctx, runner(a.ociRuntime, state.Sidecar), opts, state.QdiscSnapshot); err != nil {
-		return nil, extension_kit.ToError("Failed to revert network settings.", err)
+		return nil, extension_kit.ToError("Failed to revert network settings", err)
 	}
 
 	return nil, nil

@@ -74,8 +74,8 @@ func blackhole(r ociruntime.OciRuntime) networkOptsProvider {
 			})
 		} else if usesCilium {
 			return nil, nil, &extension_kit.ExtensionError{
-				Title:  "'Block traffic' on hosts with cilium installed is not supported.",
-				Detail: new("Try replacing this attack with 'Drop Outgoing Traffic' with a loss of 100%. That affects only outgoing traffic, but should yield similar results."),
+				Title:  "'Block traffic' is not supported on hosts with Cilium",
+				Detail: new("Try 'Drop outgoing traffic' with a loss of 100% instead. It affects only outgoing traffic, but should yield similar results."),
 			}
 		}
 
