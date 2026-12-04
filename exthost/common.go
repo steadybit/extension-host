@@ -46,7 +46,7 @@ var (
 	targetSelectionTemplates = []action_kit_api.TargetSelectionTemplate{
 		{
 			Label:       "Hostname",
-			Description: new("Find a host by its hostname."),
+			Description: new("Find a host by its hostname"),
 			Query:       "host.hostname=\"\"",
 		},
 	}
