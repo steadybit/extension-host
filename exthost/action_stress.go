@@ -255,14 +255,11 @@ func isStressNgInstalled() bool {
 		}
 	})
 	err = cmd.Wait()
-	if err != nil {
-		log.Error().Err(err).Msg("failed to wait for stress-ng")
+	timer.Stop()
+	// Wait already returns an error for a non-zero exit, so check both and always include the output.
+	if err != nil || !cmd.ProcessState.Success() {
+		log.Error().Err(err).Msgf("stress-ng is not available: 'stress-ng -V' in %v failed: %s", os.TempDir(), strings.TrimSpace(outputBuffer.String()))
 		return false
 	}
-	timer.Stop()
-	success := cmd.ProcessState.Success()
-	if !success {
-		log.Error().Err(err).Msgf("stress-ng is not installed: 'stress-ng -V' in %v returned: %v", os.TempDir(), outputBuffer.Bytes())
-	}
-	return success
+	return true
 }
