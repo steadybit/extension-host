@@ -72,7 +72,7 @@ func (a *networkTcpResetAction) Describe() action_kit_api.ActionDescription {
 	return action_kit_api.ActionDescription{
 		Id:          fmt.Sprintf("%s.network_tcp_reset", BaseActionID),
 		Label:       "Reset TCP/HTTP(s) connection",
-		Description: "Injects TCP resets for matching connections. By default this is a packet-level reset by IP/port (incoming and outgoing). Enable 'Reset at L7 by hostname' to instead reset connections to a named dependency selected by TLS SNI / HTTP Host — which also works over HTTPS and for shared/rotating IPs.",
+		Description: "Injects TCP resets for matching connections. By default this is a packet-level reset by IP/port (incoming and outgoing). Enable 'Reset at L7 by hostname (SNI/Host)' to instead reset connections to a named dependency selected by TLS SNI / HTTP Host — which also works over HTTPS and for shared/rotating IPs.",
 		Hint:        tcpResetHint(),
 		Version:     extbuild.GetSemverVersionStringOrUnknown(),
 		Icon:        extutil.Ptr(tcpResetIcon),
@@ -112,7 +112,7 @@ func tcpResetHint() *action_kit_api.ActionHint {
 	}
 }
 
-// tcpResetPercentageDescription says what Fault Probability counts in L7 mode: per
+// tcpResetPercentageDescription says what Fault probability counts in L7 mode: per
 // request wherever the proxy reads the requests, as for the other dependency
 // faults.
 func tcpResetPercentageDescription() string {
@@ -273,7 +273,7 @@ func (a *networkTcpResetAction) Status(ctx context.Context, state *NetworkTcpRes
 	return &action_kit_api.StatusResult{
 		Completed: false,
 		Messages: extutil.Ptr(action_kit_api.Messages{{
-			Message:   "Per-hostname statistics are collected only in L7 mode (enable **Reset at L7 by hostname**). Packet-level TCP reset does not report per-connection statistics.",
+			Message:   "Per-hostname statistics are collected only in L7 mode (enable **Reset at L7 by hostname (SNI/Host)**). Packet-level TCP reset does not report per-connection statistics.",
 			Timestamp: extutil.Ptr(time.Now()),
 			Type:      extutil.Ptr(dependencyStatsMessageType),
 		}}),

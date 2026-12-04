@@ -20,7 +20,7 @@ import (
 )
 
 // loopbackHostnameMessages warns about dependency hostnames that most likely
-// point at localhost, which the proxy doesn't intercept unless Attack Localhost
+// point at localhost, which the proxy doesn't intercept unless Attack localhost traffic
 // Traffic is enabled — such a fault would silently never apply.
 //
 // It is an educated guess, not a resolution: it catches localhost names and

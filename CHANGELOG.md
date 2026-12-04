@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- fix: sentence case for action names, parameter labels and groups, target type and attribute labels, widget titles and error titles, following the [wording guide](https://github.com/steadybit/extension-kit/blob/main/docs/wording.md). The technology is now `Linux host` (was `Linux Host`). Long error titles are split into a short title and a detail.
+
 ## v1.11.0
 
 - build(deps): bump github.com/elastic/go-sysinfo from 1.15.5 to 1.16.0

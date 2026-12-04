@@ -292,7 +292,7 @@ func (a *dependencyFaultAction) description() string {
 	return a.spec.description
 }
 
-// percentageDescription says what Fault Probability counts. The proxy decides
+// percentageDescription says what Fault probability counts. The proxy decides
 // per request wherever it reads the requests — cleartext HTTP, and HTTPS when it
 // decrypts it with the interception CA — and per connection otherwise.
 func (a *dependencyFaultAction) percentageDescription() string {
@@ -302,10 +302,10 @@ func (a *dependencyFaultAction) percentageDescription() string {
 	return "The chance that each matching request gets the fault. " + percentageScope(a.spec) + " " + observedRateHint
 }
 
-// observedRateHint says that Fault Probability is a chance, not an exact share.
+// observedRateHint says that Fault probability is a chance, not an exact share.
 const observedRateHint = "Over a short attack the observed rate can be above or below this value."
 
-// percentageScope says what a fault's Fault Probability is decided per. Shared
+// percentageScope says what a fault's Fault probability is decided per. Shared
 // with the L7 mode of the TCP reset, so the attacks describe it the same way.
 func percentageScope(spec dependencyFaultSpec) string {
 	if decryptsWithCA(spec) {
