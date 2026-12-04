@@ -71,7 +71,7 @@ func (a *networkTcpResetAction) NewEmptyState() NetworkTcpResetState {
 func (a *networkTcpResetAction) Describe() action_kit_api.ActionDescription {
 	return action_kit_api.ActionDescription{
 		Id:          fmt.Sprintf("%s.network_tcp_reset", BaseActionID),
-		Label:       "Reset TCP/HTTP(s) Connection",
+		Label:       "Reset TCP/HTTP(s) connection",
 		Description: "Injects TCP resets for matching connections. By default this is a packet-level reset by IP/port (incoming and outgoing). Enable 'Reset at L7 by hostname' to instead reset connections to a named dependency selected by TLS SNI / HTTP Host — which also works over HTTPS and for shared/rotating IPs.",
 		Hint:        tcpResetHint(),
 		Version:     extbuild.GetSemverVersionStringOrUnknown(),
@@ -80,7 +80,7 @@ func (a *networkTcpResetAction) Describe() action_kit_api.ActionDescription {
 			TargetType:         targetID,
 			SelectionTemplates: &targetSelectionTemplates,
 		},
-		Technology:  extutil.Ptr("Linux Host"),
+		Technology:  extutil.Ptr("Linux host"),
 		Category:    extutil.Ptr("Network"),
 		Kind:        action_kit_api.Attack,
 		TimeControl: action_kit_api.TimeControlExternal,
@@ -90,7 +90,7 @@ func (a *networkTcpResetAction) Describe() action_kit_api.ActionDescription {
 		Widgets: extutil.Ptr([]action_kit_api.Widget{
 			action_kit_api.MarkdownWidget{
 				Type:        action_kit_api.ComSteadybitWidgetMarkdown,
-				Title:       "Dependency Fault Statistics",
+				Title:       "Dependency fault statistics",
 				MessageType: dependencyStatsMessageType,
 				Append:      false,
 			},
@@ -143,7 +143,7 @@ func tcpResetParameters() []action_kit_api.ActionParameter {
 			Type: action_kit_api.ActionParameterTypeStringArray, Required: extutil.Ptr(false), Order: extutil.Ptr(2),
 		},
 		{
-			Name: "percentage", Label: "Fault Probability (L7 mode)", Description: extutil.Ptr(tcpResetPercentageDescription()),
+			Name: "percentage", Label: "Fault probability (L7 mode)", Description: extutil.Ptr(tcpResetPercentageDescription()),
 			Type: action_kit_api.ActionParameterTypePercentage, DefaultValue: extutil.Ptr("100"), Required: extutil.Ptr(false), Order: extutil.Ptr(3),
 			MinValue: extutil.Ptr(0), MaxValue: extutil.Ptr(100),
 		},
@@ -152,11 +152,11 @@ func tcpResetParameters() []action_kit_api.ActionParameter {
 			Type: action_kit_api.ActionParameterTypeStringArray, Required: extutil.Ptr(false), Advanced: extutil.Ptr(true), Group: extutil.Ptr(groupTrafficFilter), Order: extutil.Ptr(102),
 		},
 		{
-			Name: "port", Label: "Include Ports", Description: extutil.Ptr("Restrict to/from which ports the traffic is affected. Empty affects all ports."),
+			Name: "port", Label: "Include ports", Description: extutil.Ptr("Restrict to/from which ports the traffic is affected. Empty affects all ports."),
 			Type: action_kit_api.ActionParameterTypeStringArray, Required: extutil.Ptr(false), Advanced: extutil.Ptr(true), Group: extutil.Ptr(groupTrafficFilter), Order: extutil.Ptr(103),
 		},
 		{
-			Name: "excludeHostname", Label: "Exclude Hostnames", Description: extutil.Ptr("Packet-level mode only: exclude traffic to/from these hosts. Excludes take precedence over includes."),
+			Name: "excludeHostname", Label: "Exclude hostnames", Description: extutil.Ptr("Packet-level mode only: exclude traffic to/from these hosts. Excludes take precedence over includes."),
 			Type: action_kit_api.ActionParameterTypeStringArray, Required: extutil.Ptr(false), Advanced: extutil.Ptr(true), Group: extutil.Ptr(groupTrafficFilter), Order: extutil.Ptr(104),
 		},
 		{
@@ -164,11 +164,11 @@ func tcpResetParameters() []action_kit_api.ActionParameter {
 			Type: action_kit_api.ActionParameterTypeStringArray, Required: extutil.Ptr(false), Advanced: extutil.Ptr(true), Group: extutil.Ptr(groupTrafficFilter), Order: extutil.Ptr(105),
 		},
 		{
-			Name: "excludePort", Label: "Exclude Ports", Description: extutil.Ptr("Packet-level mode only: exclude traffic to/from these ports or port ranges (e.g. 22 or 8000-8100), whatever the address. Excludes take precedence over includes. Prefer ranges over many single ports: too many entries make the attack fail."),
+			Name: "excludePort", Label: "Exclude ports", Description: extutil.Ptr("Packet-level mode only: exclude traffic to/from these ports or port ranges (e.g. 22 or 8000-8100), whatever the address. Excludes take precedence over includes. Prefer ranges over many single ports: too many entries make the attack fail."),
 			Type: action_kit_api.ActionParameterTypeStringArray, Required: extutil.Ptr(false), Advanced: extutil.Ptr(true), Group: extutil.Ptr(groupTrafficFilter), Order: extutil.Ptr(106),
 		},
 		{
-			Name: "networkInterface", Label: "Network Interface", Description: extutil.Ptr("Packet-level mode only: target network interface(s). All if none specified."),
+			Name: "networkInterface", Label: "Network interface", Description: extutil.Ptr("Packet-level mode only: target network interface(s). All if none specified."),
 			Type: action_kit_api.ActionParameterTypeStringArray, Required: extutil.Ptr(false), Advanced: extutil.Ptr(true), Group: extutil.Ptr(groupTrafficFilter), Order: extutil.Ptr(107),
 		},
 		l7AttackLocalhostParameter(),
@@ -187,7 +187,7 @@ func tcpResetParameters() []action_kit_api.ActionParameter {
 // only applies to the proxy, i.e. L7 mode.
 func l7AttackLocalhostParameter() action_kit_api.ActionParameter {
 	p := attackLocalhostParameter(108)
-	p.Label = "Attack Localhost Traffic (L7 mode)"
+	p.Label = "Attack localhost traffic (L7 mode)"
 	p.Description = extutil.Ptr("L7 mode only: " + *p.Description)
 	return p
 }
@@ -230,9 +230,9 @@ func (a *networkTcpResetAction) Prepare(ctx context.Context, state *NetworkTcpRe
 func packetLevelOnlyParametersSet(cfg map[string]interface{}) []string {
 	var labels []string
 	for _, p := range []struct{ name, label string }{
-		{"excludeHostname", "Exclude Hostnames"},
-		{"excludePort", "Exclude Ports"},
-		{"networkInterface", "Network Interface"},
+		{"excludeHostname", "Exclude hostnames"},
+		{"excludePort", "Exclude ports"},
+		{"networkInterface", "Network interface"},
 	} {
 		if slices.ContainsFunc(extutil.ToStringArray(cfg[p.name]), func(v string) bool { return strings.TrimSpace(v) != "" }) {
 			labels = append(labels, p.label)

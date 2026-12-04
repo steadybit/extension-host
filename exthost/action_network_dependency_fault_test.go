@@ -271,7 +271,7 @@ func Test_tcpResetParameters_shape(t *testing.T) {
 func Test_networkTcpReset_Describe(t *testing.T) {
 	a := NewNetworkTcpResetAction(nil)
 	d := a.Describe()
-	assert.Equal(t, "Reset TCP/HTTP(s) Connection", d.Label)
+	assert.Equal(t, "Reset TCP/HTTP(s) connection", d.Label)
 	require.NotNil(t, d.Widgets)
 	require.Len(t, *d.Widgets, 1, "the dependency-stats widget is declared")
 }

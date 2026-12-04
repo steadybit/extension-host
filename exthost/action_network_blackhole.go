@@ -31,7 +31,7 @@ func NewNetworkBlackholeContainerAction(r ociruntime.OciRuntime) action_kit_sdk.
 func getNetworkBlackholeDescription() action_kit_api.ActionDescription {
 	return action_kit_api.ActionDescription{
 		Id:          fmt.Sprintf("%s.network_blackhole", BaseActionID),
-		Label:       "Block Traffic",
+		Label:       "Block traffic",
 		Description: "Blocks network traffic (incoming and outgoing).",
 		Version:     extbuild.GetSemverVersionStringOrUnknown(),
 		Icon:        new(blackHoleIcon),
@@ -39,7 +39,7 @@ func getNetworkBlackholeDescription() action_kit_api.ActionDescription {
 			TargetType:         targetID,
 			SelectionTemplates: &targetSelectionTemplates,
 		},
-		Technology:      new("Linux Host"),
+		Technology:      new("Linux host"),
 		Category:        new("Network"),
 		Kind:            action_kit_api.Attack,
 		TimeControl:     action_kit_api.TimeControlExternal,
@@ -47,7 +47,7 @@ func getNetworkBlackholeDescription() action_kit_api.ActionDescription {
 		Parameters: append(commonNetworkParameters,
 			action_kit_api.ActionParameter{
 				Name:         "blockLocalhost",
-				Label:        "Block Localhost Traffic",
+				Label:        "Block localhost traffic",
 				Description:  new("Also block matching traffic on the loopback interface (127.0.0.0/8, ::1), e.g. between two processes on the same host. Combine with the include restrictions above, otherwise all localhost traffic is blocked."),
 				Type:         action_kit_api.ActionParameterTypeBoolean,
 				DefaultValue: new("false"),
@@ -74,7 +74,7 @@ func blackhole(r ociruntime.OciRuntime) networkOptsProvider {
 			})
 		} else if usesCilium {
 			return nil, nil, &extension_kit.ExtensionError{
-				Title:  "'Block Traffic' on hosts with cilium installed is not supported.",
+				Title:  "'Block traffic' on hosts with cilium installed is not supported.",
 				Detail: new("Try replacing this attack with 'Drop Outgoing Traffic' with a loss of 100%. That affects only outgoing traffic, but should yield similar results."),
 			}
 		}
