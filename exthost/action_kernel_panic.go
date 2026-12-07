@@ -4,13 +4,13 @@ import (
 	"context"
 	"fmt"
 	"os"
-	"os/exec"
 	"strconv"
 	"strings"
 	"time"
 
 	"github.com/rs/zerolog/log"
 	"github.com/steadybit/action-kit/go/action_kit_api/v2"
+	"github.com/steadybit/action-kit/go/action_kit_commons/utils"
 	"github.com/steadybit/action-kit/go/action_kit_sdk"
 	extension_kit "github.com/steadybit/extension-kit"
 	"github.com/steadybit/extension-kit/extbuild"
@@ -24,9 +24,17 @@ type KernelPanicAction struct {
 	triggerCommand   func(ctx context.Context) error
 }
 
-type KernelPanicState struct{}
+type KernelPanicState struct {
+	PanicTimeout int  `json:"panicTimeout"`
+	Scheduled    bool `json:"scheduled"`
+}
 
-var _ action_kit_sdk.Action[KernelPanicState] = (*KernelPanicAction)(nil)
+const kernelPanicLogType = "KERNEL_PANIC"
+
+var (
+	_ action_kit_sdk.Action[KernelPanicState]           = (*KernelPanicAction)(nil)
+	_ action_kit_sdk.ActionWithStatus[KernelPanicState] = (*KernelPanicAction)(nil)
+)
 
 func NewKernelPanicAction() action_kit_sdk.Action[KernelPanicState] {
 	return &KernelPanicAction{
@@ -34,8 +42,7 @@ func NewKernelPanicAction() action_kit_sdk.Action[KernelPanicState] {
 		triggerDelay:     3 * time.Second,
 		sleep:            time.Sleep,
 		triggerCommand: func(ctx context.Context) error {
-			cmd := exec.CommandContext(ctx, "sh", "-c", "echo c > /proc/sysrq-trigger")
-			return cmd.Run()
+			return utils.RootCommandContext(ctx, "nsenter", "-t", "1", "-m", "--", "sh", "-c", "echo c > /proc/sysrq-trigger").Run()
 		},
 	}
 }
@@ -57,8 +64,18 @@ func (a *KernelPanicAction) Describe() action_kit_api.ActionDescription {
 		Technology:  extutil.Ptr("Linux"),
 		Category:    extutil.Ptr("Host"),
 		Kind:        action_kit_api.Attack,
-		TimeControl: action_kit_api.TimeControlInstantaneous,
-		Parameters:  []action_kit_api.ActionParameter{},
+		TimeControl: action_kit_api.TimeControlInternal,
+		Status: &action_kit_api.MutatingEndpointReferenceWithCallInterval{
+			CallInterval: new("1s"),
+		},
+		Widgets: new([]action_kit_api.Widget{
+			action_kit_api.LogWidget{
+				Type:    action_kit_api.ComSteadybitWidgetLog,
+				Title:   "Kernel panic",
+				LogType: kernelPanicLogType,
+			},
+		}),
+		Parameters: []action_kit_api.ActionParameter{},
 	}
 }
 
@@ -77,6 +94,8 @@ func (a *KernelPanicAction) Prepare(ctx context.Context, state *KernelPanicState
 	if err != nil {
 		return nil, extension_kit.ToError(fmt.Sprintf("Invalid integer value %q in %s", valStr, a.panicTimeoutPath), err)
 	}
+
+	state.PanicTimeout = panicTimeout
 
 	result := &action_kit_api.PrepareResult{}
 	var message string
@@ -97,21 +116,38 @@ func (a *KernelPanicAction) Prepare(ctx context.Context, state *KernelPanicState
 	return result, nil
 }
 
-func (a *KernelPanicAction) Start(_ context.Context, _ *KernelPanicState) (*action_kit_api.StartResult, error) {
-	log.Info().Msg("Scheduling kernel panic via /proc/sysrq-trigger")
-	go func() {
-		a.sleep(a.triggerDelay)
-		if err := a.triggerCommand(context.Background()); err != nil {
-			log.Err(err).Msg("Failed to trigger kernel panic")
-		}
-	}()
+func (a *KernelPanicAction) Start(context.Context, *KernelPanicState) (*action_kit_api.StartResult, error) {
+	return nil, nil
+}
 
-	return &action_kit_api.StartResult{
-		Messages: extutil.Ptr([]action_kit_api.Message{
-			{
-				Level:   extutil.Ptr(action_kit_api.Info),
-				Message: "Kernel panic will be triggered via /proc/sysrq-trigger",
-			},
-		}),
+func (a *KernelPanicAction) Status(_ context.Context, state *KernelPanicState) (*action_kit_api.StatusResult, error) {
+	if !state.Scheduled {
+		state.Scheduled = true
+		log.Info().Msg("Scheduling kernel panic via /proc/sysrq-trigger")
+		go func() {
+			a.sleep(a.triggerDelay)
+			if err := a.triggerCommand(context.Background()); err != nil {
+				log.Err(err).Msg("Failed to trigger kernel panic")
+			}
+		}()
+		return &action_kit_api.StatusResult{Completed: false}, nil
+	}
+
+	return &action_kit_api.StatusResult{
+		Completed: true,
+		Messages:  kernelPanicMessages(state.PanicTimeout),
 	}, nil
+}
+
+func kernelPanicMessages(panicTimeout int) *[]action_kit_api.Message {
+	return &[]action_kit_api.Message{
+		{
+			Level:   extutil.Ptr(action_kit_api.Info),
+			Type:    extutil.Ptr(kernelPanicLogType),
+			Message: fmt.Sprintf("kernel.panic is %d", panicTimeout),
+			Fields: extutil.Ptr(action_kit_api.MessageFields{
+				"kernel.panic": strconv.Itoa(panicTimeout),
+			}),
+		},
+	}
 }
