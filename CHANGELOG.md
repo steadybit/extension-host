@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.11.1
+
+- chore(deps): update action_kit_commons to v1.16.4
+- chore(deps): update discovery_kit_sdk to v1.6.0
+- chore: log the output of a failing stress-ng -V
+
 ## v1.11.0
 
 - build(deps): bump github.com/elastic/go-sysinfo from 1.15.5 to 1.16.0
