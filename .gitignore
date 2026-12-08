@@ -11,3 +11,7 @@ extension-host
 .env
 
 .idea/
+
+# downloaded into the build context by the Dockerfile
+/runc
+/crun
