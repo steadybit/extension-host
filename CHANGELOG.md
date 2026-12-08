@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.11.2
+
+- fix: ignore the downloaded runc and crun so the release build sees a clean git tree
+
 ## v1.11.1
 
 - chore(deps): update action_kit_commons to v1.16.4
