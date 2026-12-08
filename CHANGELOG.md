@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- fix: sentence case for action names, parameter labels and groups, target type and attribute labels, widget titles and error titles, following the [wording guide](https://github.com/steadybit/extension-kit/blob/main/docs/wording.md). The technology is now `Linux host` (was `Linux Host`). Long error titles are split into a short title and a detail.
+- fix: sentence case for all user-visible labels, following the [wording guide](https://github.com/steadybit/extension-kit/blob/main/docs/wording.md)
 
 ## v1.11.0
 
