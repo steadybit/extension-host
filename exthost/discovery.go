@@ -54,7 +54,7 @@ func (d *hostDiscovery) DescribeTarget() discovery_kit_api.TargetDescription {
 		Label: discovery_kit_api.PluralLabel{One: "Linux host", Other: "Linux hosts"},
 
 		// Category for the targets to appear in
-		Category: new("basic"),
+		Category: new("Basic"),
 
 		// Specify attributes shown in table columns and to be used for sorting
 		Table: discovery_kit_api.Table{
