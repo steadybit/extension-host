@@ -45,7 +45,7 @@ func (a *cpuSpeedAction) NewEmptyState() CpuSpeedActionState {
 func (a *cpuSpeedAction) Describe() action_kit_api.ActionDescription {
 	return action_kit_api.ActionDescription{
 		Id:          fmt.Sprintf("%s.cpu-speed", BaseActionID),
-		Label:       "Change CPU Frequency",
+		Label:       "Change CPU frequency",
 		Description: "Changes the CPU frequency limits for all cores for the given duration.",
 		Version:     extbuild.GetSemverVersionStringOrUnknown(),
 		Icon:        new(changeCPUSpeed),
@@ -53,14 +53,14 @@ func (a *cpuSpeedAction) Describe() action_kit_api.ActionDescription {
 			TargetType:         targetID + "(host.cpu.min_freq)",
 			SelectionTemplates: &targetSelectionTemplates,
 		},
-		Technology:  new("Linux Host"),
+		Technology:  new("Linux host"),
 		Category:    new("Resource"),
 		Kind:        action_kit_api.Attack,
 		TimeControl: action_kit_api.TimeControlExternal,
 		Widgets: new([]action_kit_api.Widget{
 			action_kit_api.LineChartWidget{
 				Type:  action_kit_api.ComSteadybitWidgetLineChart,
-				Title: "CPU Frequency",
+				Title: "CPU frequency",
 				Identity: action_kit_api.LineChartWidgetIdentityConfig{
 					MetricName: "response_time",
 					From:       "freq_type",
@@ -113,7 +113,7 @@ func (a *cpuSpeedAction) Describe() action_kit_api.ActionDescription {
 		Parameters: []action_kit_api.ActionParameter{
 			{
 				Name:         "minFreq",
-				Label:        "Minimum CPU Frequency (MHz)",
+				Label:        "Minimum CPU frequency (MHz)",
 				Description:  new("The minimum CPU frequency to set in MHz. Must be within the CPU's supported range."),
 				Type:         action_kit_api.ActionParameterTypeInteger,
 				Required:     new(true),
@@ -122,7 +122,7 @@ func (a *cpuSpeedAction) Describe() action_kit_api.ActionDescription {
 			},
 			{
 				Name:         "maxFreq",
-				Label:        "Maximum CPU Frequency (MHz)",
+				Label:        "Maximum CPU frequency (MHz)",
 				Description:  new("The maximum CPU frequency to set in MHz. Must be within the CPU's supported range."),
 				Type:         action_kit_api.ActionParameterTypeInteger,
 				Required:     new(true),

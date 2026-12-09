@@ -52,7 +52,7 @@ func (a *fillDiskAction) NewEmptyState() FillDiskActionState {
 func (a *fillDiskAction) Describe() action_kit_api.ActionDescription {
 	return action_kit_api.ActionDescription{
 		Id:          ID,
-		Label:       "Fill Disk",
+		Label:       "Fill disk",
 		Description: "Fills the disk of the host for the given duration.",
 		Version:     extbuild.GetSemverVersionStringOrUnknown(),
 		Icon:        new(fillDiskIcon),
@@ -60,7 +60,7 @@ func (a *fillDiskAction) Describe() action_kit_api.ActionDescription {
 			TargetType:         targetID,
 			SelectionTemplates: &targetSelectionTemplates,
 		},
-		Technology:  new("Linux Host"),
+		Technology:  new("Linux host"),
 		Category:    new("Resource"),
 		Kind:        action_kit_api.Attack,
 		TimeControl: action_kit_api.TimeControlExternal,
@@ -99,7 +99,7 @@ func (a *fillDiskAction) Describe() action_kit_api.ActionDescription {
 			},
 			{
 				Name:         "size",
-				Label:        "Fill Value (depending on Mode)",
+				Label:        "Fill value (depending on mode)",
 				Description:  new("Depending on the mode, specify the percentage or megabytes to use."),
 				Type:         action_kit_api.ActionParameterTypeInteger,
 				DefaultValue: new("500"),
@@ -108,7 +108,7 @@ func (a *fillDiskAction) Describe() action_kit_api.ActionDescription {
 			},
 			{
 				Name:         "path",
-				Label:        "File Destination",
+				Label:        "File destination",
 				Description:  new("Where to temporarily write the file for filling the disk. It will be cleaned up afterwards."),
 				Type:         action_kit_api.ActionParameterTypeString,
 				DefaultValue: new("/tmp"),
@@ -138,7 +138,7 @@ func (a *fillDiskAction) Describe() action_kit_api.ActionDescription {
 			},
 			{
 				Name:         "blocksize",
-				Label:        "Block Size (in MBytes) of the File to Write for method `Over Time`",
+				Label:        "Block size (in MBytes) of the file to write for method `Over time`",
 				Description:  new("Define the block size for writing the file with the dd command. If the block size is larger than the fill value, the fill value will be used as block size."),
 				Type:         action_kit_api.ActionParameterTypeInteger,
 				DefaultValue: new("5"),
@@ -196,7 +196,7 @@ func (a *fillDiskAction) Prepare(ctx context.Context, state *FillDiskActionState
 
 	initProcess, err := ociruntime.ReadLinuxProcessInfo(ctx, 1, specs.PIDNamespace)
 	if err != nil {
-		return nil, extension_kit.ToError("Failed to prepare fill disk settings.", err)
+		return nil, extension_kit.ToError("Failed to prepare fill disk settings", err)
 	}
 
 	state.Sidecar = diskfill.SidecarOpts{

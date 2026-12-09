@@ -51,10 +51,10 @@ func (d *hostDiscovery) DescribeTarget() discovery_kit_api.TargetDescription {
 		Icon:    new(targetIcon),
 
 		// Labels used in the UI
-		Label: discovery_kit_api.PluralLabel{One: "Linux Host", Other: "Linux Hosts"},
+		Label: discovery_kit_api.PluralLabel{One: "Linux host", Other: "Linux hosts"},
 
 		// Category for the targets to appear in
-		Category: new("basic"),
+		Category: new("Basic"),
 
 		// Specify attributes shown in table columns and to be used for sorting
 		Table: discovery_kit_api.Table{
@@ -114,33 +114,33 @@ func (d *hostDiscovery) DescribeAttributes() []discovery_kit_api.AttributeDescri
 		}, {
 			Attribute: "host.os.family",
 			Label: discovery_kit_api.PluralLabel{
-				One:   "OS Family",
-				Other: "OS Families",
+				One:   "OS family",
+				Other: "OS families",
 			},
 		}, {
 			Attribute: "host.os.manufacturer",
 			Label: discovery_kit_api.PluralLabel{
-				One:   "OS Manufacturer",
-				Other: "OS Manufacturers",
+				One:   "OS manufacturer",
+				Other: "OS manufacturers",
 			},
 		}, {
 			Attribute: "host.os.version",
 			Label: discovery_kit_api.PluralLabel{
-				One:   "OS Version",
-				Other: "OS Versions",
+				One:   "OS version",
+				Other: "OS versions",
 			},
 		},
 		{
 			Attribute: "host.cpu.min_freq",
 			Label: discovery_kit_api.PluralLabel{
-				One:   "Minimum CPU Frequency (MHz)",
-				Other: "Minimum CPU Frequencies (MHz)",
+				One:   "Minimum CPU frequency (MHz)",
+				Other: "Minimum CPU frequencies (MHz)",
 			},
 		}, {
 			Attribute: "host.cpu.max_freq",
 			Label: discovery_kit_api.PluralLabel{
-				One:   "Maximum CPU Frequency (MHz)",
-				Other: "Maximum CPU Frequencies (MHz)",
+				One:   "Maximum CPU frequency (MHz)",
+				Other: "Maximum CPU frequencies (MHz)",
 			},
 		},
 	}

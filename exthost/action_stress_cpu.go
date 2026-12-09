@@ -34,7 +34,7 @@ func getStressCpuDescription() action_kit_api.ActionDescription {
 			// A template can be used to pre-fill a selection
 			SelectionTemplates: &targetSelectionTemplates,
 		}),
-		Technology: new("Linux Host"),
+		Technology: new("Linux host"),
 		// Category for the targets to appear in
 		Category: new("Resource"),
 
@@ -55,7 +55,7 @@ func getStressCpuDescription() action_kit_api.ActionDescription {
 		Parameters: []action_kit_api.ActionParameter{
 			{
 				Name:         "cpuLoad",
-				Label:        "Host CPU Load",
+				Label:        "Host CPU load",
 				Description:  new("How much CPU should be consumed?"),
 				Type:         action_kit_api.ActionParameterTypePercentage,
 				DefaultValue: new("80"),

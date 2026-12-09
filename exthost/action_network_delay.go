@@ -29,7 +29,7 @@ func NewNetworkDelayContainerAction(r ociruntime.OciRuntime) action_kit_sdk.Acti
 func getNetworkDelayDescription() action_kit_api.ActionDescription {
 	return action_kit_api.ActionDescription{
 		Id:          fmt.Sprintf("%s.network_delay", BaseActionID),
-		Label:       "Delay Outgoing Traffic",
+		Label:       "Delay outgoing traffic",
 		Description: "Inject latency into egress network traffic.",
 		Version:     extbuild.GetSemverVersionStringOrUnknown(),
 		Icon:        new(delayIcon),
@@ -37,7 +37,7 @@ func getNetworkDelayDescription() action_kit_api.ActionDescription {
 			TargetType:         targetID,
 			SelectionTemplates: &targetSelectionTemplates,
 		},
-		Technology:      new("Linux Host"),
+		Technology:      new("Linux host"),
 		Category:        new("Network"),
 		Kind:            action_kit_api.Attack,
 		TimeControl:     action_kit_api.TimeControlExternal,
@@ -46,7 +46,7 @@ func getNetworkDelayDescription() action_kit_api.ActionDescription {
 			commonNetworkParameters,
 			action_kit_api.ActionParameter{
 				Name:         "networkDelay",
-				Label:        "Network Delay",
+				Label:        "Network delay",
 				Description:  new("How much should the traffic be delayed?"),
 				Type:         action_kit_api.ActionParameterTypeDuration,
 				DefaultValue: new("500ms"),
@@ -66,8 +66,8 @@ func getNetworkDelayDescription() action_kit_api.ActionDescription {
 			},
 			action_kit_api.ActionParameter{
 				Name:        "networkInterface",
-				Label:       "Network Interface",
-				Description: new("Target Network Interface which should be affected. All if none specified."),
+				Label:       "Network interface",
+				Description: new("Target network interface which should be affected. All if none specified."),
 				Type:        action_kit_api.ActionParameterTypeStringArray,
 				Required:    new(false),
 				Advanced:    new(true),
@@ -76,7 +76,7 @@ func getNetworkDelayDescription() action_kit_api.ActionDescription {
 			},
 			action_kit_api.ActionParameter{
 				Name:         "tcpDataPacketsOnly",
-				Label:        "TCP Data Packets Only [beta]",
+				Label:        "TCP data packets only [beta]",
 				Description:  new("Delay only TCP data packets (PSH flag heuristic). UDP is not delayed. When you observe the actual delay being a multiple of the configured delay, you might choose this option to avoid delaying the TCP handshake."),
 				Type:         action_kit_api.ActionParameterTypeBoolean,
 				DefaultValue: new("false"),

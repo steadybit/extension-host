@@ -49,7 +49,7 @@ func (a *timeTravelAction) NewEmptyState() TimeTravelActionState {
 func (a *timeTravelAction) Describe() action_kit_api.ActionDescription {
 	return action_kit_api.ActionDescription{
 		Id:          timeTravelActionID,
-		Label:       "Time Travel",
+		Label:       "Time travel",
 		Description: "Change the system time by the given offset.",
 		Version:     extbuild.GetSemverVersionStringOrUnknown(),
 		Icon:        new(timeTravelIcon),
@@ -60,7 +60,7 @@ func (a *timeTravelAction) Describe() action_kit_api.ActionDescription {
 			// A template can be used to pre-fill a selection
 			SelectionTemplates: &targetSelectionTemplates,
 		}),
-		Technology: new("Linux Host"),
+		Technology: new("Linux host"),
 		// Category for the targets to appear in
 		Category: new("State"),
 

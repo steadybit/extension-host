@@ -25,7 +25,7 @@ func NewStressMemoryAction(r ociruntime.OciRuntime) action_kit_sdk.Action[Stress
 func getStressMemoryDescription() action_kit_api.ActionDescription {
 	return action_kit_api.ActionDescription{
 		Id:          fmt.Sprintf("%s.stress-mem", BaseActionID),
-		Label:       "Stress Memory",
+		Label:       "Stress memory",
 		Description: "Allocate a specific amount of memory. Note that this can cause systems to trip the kernel OOM killer on Linux if not enough physical memory and swap is available.",
 		Version:     extbuild.GetSemverVersionStringOrUnknown(),
 		Icon:        new(stressMemoryIcon),
@@ -36,7 +36,7 @@ func getStressMemoryDescription() action_kit_api.ActionDescription {
 			// A template can be used to pre-fill a selection
 			SelectionTemplates: &targetSelectionTemplates,
 		}),
-		Technology: new("Linux Host"),
+		Technology: new("Linux host"),
 		// Category for the targets to appear in
 		Category: new("Resource"),
 
@@ -57,7 +57,7 @@ func getStressMemoryDescription() action_kit_api.ActionDescription {
 		Parameters: []action_kit_api.ActionParameter{
 			{
 				Name:         "percentage",
-				Label:        "Load on Host Memory",
+				Label:        "Load on host memory",
 				Description:  new("How much of the total memory should be allocated?"),
 				Type:         action_kit_api.ActionParameterTypePercentage,
 				DefaultValue: new("80"),
@@ -77,7 +77,7 @@ func getStressMemoryDescription() action_kit_api.ActionDescription {
 			},
 			{
 				Name:         "failOnOomKill",
-				Label:        "Fail on OOM Kill",
+				Label:        "Fail on OOM kill",
 				Description:  new("Should an OOM kill be considered a failure?"),
 				Type:         action_kit_api.ActionParameterTypeBoolean,
 				DefaultValue: new("false"),

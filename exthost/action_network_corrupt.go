@@ -27,7 +27,7 @@ func NewNetworkCorruptPackagesContainerAction(r ociruntime.OciRuntime) action_ki
 func getNetworkCorruptPackagesDescription() action_kit_api.ActionDescription {
 	return action_kit_api.ActionDescription{
 		Id:          fmt.Sprintf("%s.network_package_corruption", BaseActionID),
-		Label:       "Corrupt Outgoing Packages",
+		Label:       "Corrupt outgoing packages",
 		Description: "Inject corrupt packets by introducing single bit error at a random offset into egress network traffic.",
 		Version:     extbuild.GetSemverVersionStringOrUnknown(),
 		Icon:        new(corruptIcon),
@@ -35,7 +35,7 @@ func getNetworkCorruptPackagesDescription() action_kit_api.ActionDescription {
 			TargetType:         targetID,
 			SelectionTemplates: &targetSelectionTemplates,
 		},
-		Technology:      new("Linux Host"),
+		Technology:      new("Linux host"),
 		Category:        new("Network"),
 		Kind:            action_kit_api.Attack,
 		TimeControl:     action_kit_api.TimeControlExternal,
@@ -44,7 +44,7 @@ func getNetworkCorruptPackagesDescription() action_kit_api.ActionDescription {
 			commonNetworkParameters,
 			action_kit_api.ActionParameter{
 				Name:         "networkCorruption",
-				Label:        "Package Corruption",
+				Label:        "Package corruption",
 				Description:  new("How much of the traffic should be corrupted?"),
 				Type:         action_kit_api.ActionParameterTypePercentage,
 				DefaultValue: new("15"),
@@ -55,8 +55,8 @@ func getNetworkCorruptPackagesDescription() action_kit_api.ActionDescription {
 			},
 			action_kit_api.ActionParameter{
 				Name:        "networkInterface",
-				Label:       "Network Interface",
-				Description: new("Target Network Interface which should be affected. All if none specified."),
+				Label:       "Network interface",
+				Description: new("Target network interface which should be affected. All if none specified."),
 				Type:        action_kit_api.ActionParameterTypeStringArray,
 				Required:    new(false),
 				Advanced:    new(true),
