@@ -20,7 +20,7 @@ Learn about the capabilities of this extension in our [Reliability Hub](https://
 | `STEADYBIT_EXTENSION_NETWORK_STRICT_ROOT_QDISC`          |                                    | When true, refuse network attacks on interfaces whose root qdisc isn't `noqueue`; when false, snapshot the root qdisc tree and replay it on revert (preserving cloud-tuned state).                                            | false    | true    |
 | `STEADYBIT_EXTENSION_FILL_MEMORY_RESERVE`                |                                    | Memory the "Fill memory" attack always leaves available so the host OS and (on Kubernetes) the kubelet stay responsive. Accepts suffixes K/M/G or %.                                                                          | false    | 512MiB  |
 | `STEADYBIT_EXTENSION_FILL_MEMORY_OOM_SCORE_ADJ`          |                                    | oom_score_adj applied to the "Fill memory" process. The default sits just above the agent/extension-host, so the fill is OOM-killed before the Steadybit tooling if memory is exhausted.                                      | false    | -996    |
-| `STEADYBIT_EXTENSION_TLS_INTERCEPT_CA_CERT`         | `tlsIntercept.existingSecret`                                | PEM CA certificate enabling 'Intercept outgoing HTTP request' to synthesize responses for **HTTPS** dependencies, 'Slow outgoing HTTP(s) dependency' to delay each HTTPS request, and the L7 mode of 'Reset TCP/HTTP(s) connection' to reset each HTTPS request. Test environments only — see below. | no      |         |
+| `STEADYBIT_EXTENSION_TLS_INTERCEPT_CA_CERT`         | `tlsIntercept.existingSecret`                                | PEM CA certificate enabling "Intercept outgoing HTTP request" to synthesize responses for **HTTPS** dependencies, "Slow outgoing HTTP(s) dependency" to delay each HTTPS request, and the L7 mode of "Reset TCP/HTTP(s) connection" to reset each HTTPS request. Test environments only — see below. | no      |         |
 | `STEADYBIT_EXTENSION_TLS_INTERCEPT_CA_KEY`          | `tlsIntercept.existingSecret`                                | PEM private key matching the CA certificate.                                                                              | no      |         |
 
 Beyond the settings above, this extension supports the configuration common to all Steadybit
@@ -99,7 +99,7 @@ helm upgrade steadybit-extension-host \
 
 ### Linux package
 
-Please use
+Use
 our [agent-linux.sh script](https://docs.steadybit.com/install-and-configure/install-agent/install-on-linux-hosts)
 to install the extension on your Linux machine. The script will download the latest version of the extension and install
 it using the package manager.
@@ -108,7 +108,7 @@ After installing, configure the extension by editing `/etc/steadybit/extension-h
 
 ## Extension registration
 
-Make sure that the extension is registered with the agent. In most cases this is done automatically. Please refer to
+Make sure that the extension is registered with the agent. In most cases this is done automatically. See
 the [documentation](https://docs.steadybit.com/install-and-configure/install-agent/extension-registration) for more
 information about extension registration and how to verify.
 

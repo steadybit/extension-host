@@ -197,7 +197,7 @@ discovery:
       # discovery.attributes.excludes.host -- List of attributes to exclude from VM discovery.
       host: []
 
-# tlsIntercept -- Optional certificate authority enabling the 'Intercept HTTP Request'
+# tlsIntercept -- Optional certificate authority enabling the "Intercept outgoing HTTP request"
 # attack to synthesize responses for HTTPS dependencies, not only cleartext HTTP.
 #
 # The CA is yours: you generate it, choose how long it lives, and install it in the

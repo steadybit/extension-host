@@ -64,7 +64,7 @@ var (
 func CheckTargetHostname(attributes map[string][]string) (*string, error) {
 	hostname := attributes["host.hostname"]
 	if len(hostname) == 0 || hostname[0] == "" {
-		return nil, extension_kit.ToError("Target is missing the 'host.hostname' attribute", nil)
+		return nil, extension_kit.ToError("Target is missing the \"host.hostname\" attribute", nil)
 	}
 	osHostname, err := osHostname()
 	if err != nil {
