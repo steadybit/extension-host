@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- fix: the TCP reset statistics hint quotes the "Reset at L7 by hostname (SNI/Host)" parameter instead of making it bold
 - fix: texts quote values and labels with double quotes instead of single quotes
 - fix: the fill disk block size label is shorter and no longer shows backticks: Block size in MB (only for method "Over time")
 - fix: "Trigger shutdown host" is now "Trigger host shutdown"
