@@ -77,7 +77,7 @@ func (a *fillMemoryAction) Describe() action_kit_api.ActionDescription {
 			{
 				Name:         "mode",
 				Label:        "Mode",
-				Description:  new("*Fill and meet specified usage:* Fill up the memory until the desired usage is met. Memory allocation will be adjusted constantly to meet the target.\n\n*Fill the specified amount:* Allocate and hold the specified amount of memory."),
+				Description:  new("\"Fill and meet specified usage\": Fill up the memory until the desired usage is met. Memory allocation will be adjusted constantly to meet the target.\n\n\"Fill the specified amount\": Allocate and hold the specified amount of memory."),
 				Type:         action_kit_api.ActionParameterTypeString,
 				DefaultValue: extutil.Ptr(string(memfill.ModeUsage)),
 				Required:     new(true),
