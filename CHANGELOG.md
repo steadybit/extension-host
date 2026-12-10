@@ -2,7 +2,8 @@
 
 ## Unreleased
 
-- fix: the fill disk block size label is shorter and no longer shows backticks: "Block size in MB (only for method 'Over time')"
+- fix: texts quote values and labels with double quotes instead of single quotes
+- fix: the fill disk block size label is shorter and no longer shows backticks: Block size in MB (only for method "Over time")
 - fix: "Trigger shutdown host" is now "Trigger host shutdown"
 - fix: "Corrupt outgoing packets" and its "Packet corruption" parameter said "packages"
 - fix: sentence case for all user-visible labels, following the [wording guide](https://github.com/steadybit/extension-kit/blob/main/docs/wording.md)
