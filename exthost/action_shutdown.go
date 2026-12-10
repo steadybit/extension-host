@@ -41,7 +41,7 @@ func (l *shutdownAction) NewEmptyState() ActionState {
 func (l *shutdownAction) Describe() action_kit_api.ActionDescription {
 	return action_kit_api.ActionDescription{
 		Id:          shutdownActionID,
-		Label:       "Trigger shutdown host",
+		Label:       "Trigger host shutdown",
 		Description: "Triggers a reboot or shutdown of the host.",
 		Version:     extbuild.GetSemverVersionStringOrUnknown(),
 		Icon:        new(shutdownIcon),
