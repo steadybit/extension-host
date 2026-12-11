@@ -2,6 +2,8 @@
 
 ## v1.11.3
 
+_Not published: the release build failed the Snyk check on github.com/getkin/kin-openapi v0.153.0. These changes ship with v1.11.4._
+
 - fix: fail the network attack when too many tc commands are generated, instead of succeeding without applying the fault
 - fix: "Corrupt outgoing packets" and its "Packet corruption" parameter said "packages"
 - fix: "Trigger shutdown host" is now "Trigger host shutdown"
