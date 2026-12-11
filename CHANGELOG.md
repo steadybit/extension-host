@@ -1,16 +1,11 @@
 # Changelog
 
-## Unreleased
+## v1.11.3
 
-- fix: the DNS error injection statistics use sentence case ("Total packets", "Injections by type")
-- fix: the fill memory "Mode" description names its options "Fill and meet specified usage" and "Fill the specified amount" in double quotes
-- fix: grammar of the fill disk mode description ("Should the disk be filled at once or over time?")
-- fix: the TCP reset statistics hint quotes the "Reset at L7 by hostname (SNI/Host)" parameter instead of making it bold
-- fix: texts quote values and labels with double quotes instead of single quotes
-- fix: the fill disk block size label is shorter and no longer shows backticks: Block size in MB (only for method "Over time")
-- fix: "Trigger shutdown host" is now "Trigger host shutdown"
+- fix: fail the network attack when too many tc commands are generated, instead of succeeding without applying the fault
 - fix: "Corrupt outgoing packets" and its "Packet corruption" parameter said "packages"
-- fix: sentence case for all user-visible labels, following the [wording guide](https://github.com/steadybit/extension-kit/blob/main/docs/wording.md)
+- fix: "Trigger shutdown host" is now "Trigger host shutdown"
+- fix: sentence case, double quotes and wording fixes in all user-visible texts, following the [wording guide](https://github.com/steadybit/extension-kit/blob/main/docs/wording.md) (#322, #326, #327, #328)
 
 ## v1.11.2
 
