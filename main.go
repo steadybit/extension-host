@@ -100,6 +100,7 @@ func registerActions(r ociruntime.OciRuntime) {
 	action_kit_sdk.RegisterAction(exthost.NewTimetravelAction(r))
 	action_kit_sdk.RegisterAction(exthost.NewStopProcessAction())
 	action_kit_sdk.RegisterAction(exthost.NewShutdownAction())
+	action_kit_sdk.RegisterAction(exthost.NewKernelPanicAction())
 	action_kit_sdk.RegisterAction(exthost.NewNetworkBlackholeContainerAction(r))
 	action_kit_sdk.RegisterAction(exthost.NewNetworkTcpResetAction(r))
 	action_kit_sdk.RegisterAction(exthost.NewNetworkLimitBandwidthContainerAction(r))
