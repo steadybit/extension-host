@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: MIT
+// SPDX-FileCopyrightText: 2026 Steadybit GmbH
+
 package exthost
 
 import (
@@ -34,6 +37,8 @@ type KernelPanicState struct {
 	RebootAfter int `json:"rebootAfter"`
 	// HostPanicTimeout is the host's own kernel.panic, restored when the panic can't be triggered after RebootAfter was set.
 	HostPanicTimeout int `json:"hostPanicTimeout"`
+	// Hostname names the host in the log, so a run attacking several hosts shows which one each line is about.
+	Hostname string `json:"hostname"`
 }
 
 const kernelPanicLogType = "KERNEL_PANIC"
@@ -82,15 +87,20 @@ func (a *KernelPanicAction) NewEmptyState() KernelPanicState {
 func (a *KernelPanicAction) Describe() action_kit_api.ActionDescription {
 	return action_kit_api.ActionDescription{
 		Id:          fmt.Sprintf("%s.kernel_panic", BaseActionID),
-		Label:       "Trigger Kernel Panic",
-		Description: "Triggers a kernel panic on the target host",
+		Label:       "Trigger kernel panic",
+		Description: "Triggers a kernel panic that crashes the host and can't be rolled back.",
 		Version:     extbuild.GetSemverVersionStringOrUnknown(),
+		Icon:        new(kernelPanicIcon),
+		Hint: &action_kit_api.ActionHint{
+			Type:    action_kit_api.HintWarning,
+			Content: "The host crashes at once and the attack can't be rolled back. Whether the host comes back on its own depends on `kernel.panic`: with `0` it stays down until it's restarted from outside.",
+		},
 		TargetSelection: new(action_kit_api.TargetSelection{
 			TargetType:         targetID,
 			SelectionTemplates: &targetSelectionTemplates,
 		}),
-		Technology:  extutil.Ptr("Linux"),
-		Category:    extutil.Ptr("Host"),
+		Technology:  new("Linux Host"),
+		Category:    new("State"),
 		Kind:        action_kit_api.Attack,
 		TimeControl: action_kit_api.TimeControlInstantaneous,
 		Widgets: new([]action_kit_api.Widget{
@@ -125,9 +135,11 @@ func (a *KernelPanicAction) Describe() action_kit_api.ActionDescription {
 }
 
 func (a *KernelPanicAction) Prepare(ctx context.Context, state *KernelPanicState, request action_kit_api.PrepareActionRequestBody) (*action_kit_api.PrepareResult, error) {
-	if _, err := CheckTargetHostname(request.Target.Attributes); err != nil {
+	hostname, err := CheckTargetHostname(request.Target.Attributes)
+	if err != nil {
 		return nil, err
 	}
+	state.Hostname = *hostname
 
 	raw, err := os.ReadFile(a.panicTimeoutPath)
 	if err != nil {
@@ -172,7 +184,7 @@ func (a *KernelPanicAction) Prepare(ctx context.Context, state *KernelPanicState
 	return &action_kit_api.PrepareResult{
 		Messages: new([]action_kit_api.Message{
 			{
-				Level:   extutil.Ptr(action_kit_api.Warn),
+				Level:   new(action_kit_api.Warn),
 				Message: message,
 			},
 		}),
@@ -227,7 +239,7 @@ func (a *KernelPanicAction) Start(ctx context.Context, state *KernelPanicState) 
 	}()
 
 	return &action_kit_api.StartResult{
-		Messages: kernelPanicMessages(state.PanicTimeout),
+		Messages: kernelPanicMessages(state.Hostname, state.PanicTimeout),
 	}, nil
 }
 
@@ -243,13 +255,24 @@ func (a *KernelPanicAction) restorePanicTimeout(rebootAfter, hostPanicTimeout in
 }
 
 // kernelPanicMessages says what happens to the host. Start only schedules the panic, so it says "scheduled", not "triggered".
-func kernelPanicMessages(panicTimeout int) *[]action_kit_api.Message {
+func kernelPanicMessages(hostname string, panicTimeout int) *[]action_kit_api.Message {
+	var message string
+	switch {
+	case panicTimeout > 0:
+		message = fmt.Sprintf("Kernel panic scheduled on %s. The host reboots on its own %d seconds after it.", hostname, panicTimeout)
+	case panicTimeout == 0:
+		message = fmt.Sprintf("Kernel panic scheduled on %s. The host won't reboot on its own.", hostname)
+	default:
+		message = fmt.Sprintf("Kernel panic scheduled on %s. The host reboots right after it.", hostname)
+	}
+
 	return &[]action_kit_api.Message{
 		{
-			Level:   extutil.Ptr(action_kit_api.Info),
-			Type:    extutil.Ptr(kernelPanicLogType),
-			Message: fmt.Sprintf("kernel.panic is %d", panicTimeout),
-			Fields: extutil.Ptr(action_kit_api.MessageFields{
+			Level:   new(action_kit_api.Info),
+			Type:    new(kernelPanicLogType),
+			Message: message,
+			Fields: new(action_kit_api.MessageFields{
+				"host":         hostname,
 				"kernel.panic": strconv.Itoa(panicTimeout),
 			}),
 		},
