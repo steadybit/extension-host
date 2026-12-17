@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// SPDX-FileCopyrightText: 2025 Steadybit GmbH
+// SPDX-FileCopyrightText: 2026 Steadybit GmbH
 
 package exthost
 
@@ -28,7 +28,6 @@ func TestKernelPanicAction_Prepare(t *testing.T) {
 
 	tests := []struct {
 		name            string
-		hostname        string
 		panicValue      *string
 		config          map[string]any
 		wantErr         string
@@ -40,59 +39,52 @@ func TestKernelPanicAction_Prepare(t *testing.T) {
 	}{
 		{
 			name:            "warns when the host will reboot",
-			hostname:        "myhostname",
 			panicValue:      new("10\n"),
 			wantWarnMessage: "kernel.panic is set to 10, so the host reboots on its own 10 seconds after the kernel panic.",
-			wantState:       KernelPanicState{PanicTimeout: 10, HostPanicTimeout: 10},
+			wantState:       KernelPanicState{PanicTimeout: 10, HostPanicTimeout: 10, Hostname: "myhostname"},
 		},
 		{
 			name:        "fails when the host won't reboot",
-			hostname:    "myhostname",
 			panicValue:  new("0\n"),
 			wantFailure: "Host wouldn't reboot after the kernel panic",
 		},
 		{
 			name:            "warns when the host will stay down and that's allowed",
-			hostname:        "myhostname",
 			panicValue:      new("0\n"),
 			config:          map[string]any{"allowWithoutReboot": true},
 			wantWarnMessage: "kernel.panic is set to 0, so the host won't reboot on its own after the kernel panic.",
+			wantState:       KernelPanicState{Hostname: "myhostname"},
 		},
 		{
 			name:            "sets a reboot delay on a host that won't reboot",
-			hostname:        "myhostname",
 			panicValue:      new("0\n"),
 			config:          map[string]any{"rebootAfter": 30000},
 			wantWarnMessage: "kernel.panic is set to 30 before the kernel panic, so the host reboots on its own 30 seconds after it.",
-			wantState:       KernelPanicState{PanicTimeout: 30, RebootAfter: 30},
+			wantState:       KernelPanicState{PanicTimeout: 30, RebootAfter: 30, Hostname: "myhostname"},
 			wantChecked:     []string{"/proc/sysrq-trigger", "/proc/sys/kernel/panic"},
 		},
 		{
 			name:        "fails when the kernel panic can't be triggered",
-			hostname:    "myhostname",
 			panicValue:  new("10\n"),
 			checkErr:    errors.New("/proc/sysrq-trigger isn't writable"),
 			wantFailure: "Can't trigger a kernel panic on this host",
 		},
 		{
 			name:            "rounds a sub-second reboot delay up",
-			hostname:        "myhostname",
 			panicValue:      new("0\n"),
 			config:          map[string]any{"rebootAfter": 500},
 			wantWarnMessage: "kernel.panic is set to 1 before the kernel panic, so the host reboots on its own 1 seconds after it.",
-			wantState:       KernelPanicState{PanicTimeout: 1, RebootAfter: 1},
+			wantState:       KernelPanicState{PanicTimeout: 1, RebootAfter: 1, Hostname: "myhostname"},
 			wantChecked:     []string{"/proc/sysrq-trigger", "/proc/sys/kernel/panic"},
 		},
 		{
 			name:            "warns when the host will reboot right away",
-			hostname:        "myhostname",
 			panicValue:      new("-1\n"),
 			wantWarnMessage: "kernel.panic is set to -1, so the host reboots right after the kernel panic.",
-			wantState:       KernelPanicState{PanicTimeout: -1, HostPanicTimeout: -1},
+			wantState:       KernelPanicState{PanicTimeout: -1, HostPanicTimeout: -1, Hostname: "myhostname"},
 		},
 		{
 			name:       "rejects a non-integer panic timeout",
-			hostname:   "myhostname",
 			panicValue: new("soon\n"),
 			wantErr:    `Invalid integer value "soon"`,
 		},
@@ -112,13 +104,9 @@ func TestKernelPanicAction_Prepare(t *testing.T) {
 				require.NoError(t, os.WriteFile(action.panicTimeoutPath, []byte(*tt.panicValue), 0o600))
 			}
 
-			attributes := map[string][]string{}
-			if tt.hostname != "" {
-				attributes["host.hostname"] = []string{tt.hostname}
-			}
 			state := KernelPanicState{}
 			result, err := action.Prepare(context.Background(), &state, action_kit_api.PrepareActionRequestBody{
-				Target: new(action_kit_api.Target{Attributes: attributes}),
+				Target: new(action_kit_api.Target{Attributes: map[string][]string{"host.hostname": {"myhostname"}}}),
 				Config: tt.config,
 			})
 
@@ -129,29 +117,41 @@ func TestKernelPanicAction_Prepare(t *testing.T) {
 			}
 			require.NoError(t, err)
 			if tt.wantFailure != "" {
-				require.NotNil(t, result.Error)
-				assert.Equal(t, tt.wantFailure, result.Error.Title)
-				if tt.checkErr != nil {
-					assert.Contains(t, *result.Error.Detail, tt.checkErr.Error())
-				} else {
-					assert.Equal(t, action_kit_api.Failed, *result.Error.Status)
-				}
-				assert.Nil(t, result.Messages)
+				assertPrepareFailure(t, result, tt.wantFailure, tt.checkErr)
 				return
 			}
-			assert.Nil(t, result.Error)
-			assert.Equal(t, tt.wantState, state)
 			wantChecked := tt.wantChecked
 			if wantChecked == nil {
 				wantChecked = []string{"/proc/sysrq-trigger"}
 			}
 			assert.Equal(t, wantChecked, checked)
-			require.NotNil(t, result.Messages)
-			require.Len(t, *result.Messages, 1)
-			assert.Equal(t, tt.wantWarnMessage, (*result.Messages)[0].Message)
-			assert.Equal(t, action_kit_api.Warn, *(*result.Messages)[0].Level)
+			assert.Equal(t, tt.wantState, state)
+			assertPrepareWarning(t, result, tt.wantWarnMessage)
 		})
 	}
+}
+
+// assertPrepareFailure checks that Prepare failed the step: with the check's error in the detail, or as Failed when the host wouldn't reboot.
+func assertPrepareFailure(t *testing.T, result *action_kit_api.PrepareResult, wantTitle string, checkErr error) {
+	t.Helper()
+	require.NotNil(t, result.Error)
+	assert.Equal(t, wantTitle, result.Error.Title)
+	if checkErr != nil {
+		assert.Contains(t, *result.Error.Detail, checkErr.Error())
+	} else {
+		assert.Equal(t, action_kit_api.Failed, *result.Error.Status)
+	}
+	assert.Nil(t, result.Messages)
+}
+
+// assertPrepareWarning checks that Prepare passed with a single warning.
+func assertPrepareWarning(t *testing.T, result *action_kit_api.PrepareResult, wantMessage string) {
+	t.Helper()
+	assert.Nil(t, result.Error)
+	require.NotNil(t, result.Messages)
+	require.Len(t, *result.Messages, 1)
+	assert.Equal(t, wantMessage, (*result.Messages)[0].Message)
+	assert.Equal(t, action_kit_api.Warn, *(*result.Messages)[0].Level)
 }
 
 func TestKernelPanicAction_Prepare_MissingPanicFile(t *testing.T) {
@@ -186,13 +186,14 @@ func TestKernelPanicAction_Start_DelaysTrigger(t *testing.T) {
 		},
 	}
 
-	result, err := action.Start(context.Background(), &KernelPanicState{PanicTimeout: 10})
+	result, err := action.Start(context.Background(), &KernelPanicState{PanicTimeout: 10, Hostname: "node-3"})
 
 	require.NoError(t, err)
 	require.NotNil(t, result.Messages)
-	assert.Equal(t, "kernel.panic is 10", (*result.Messages)[0].Message)
+	assert.Equal(t, "Kernel panic scheduled on node-3. The host reboots on its own 10 seconds after it.", (*result.Messages)[0].Message)
 	assert.Equal(t, kernelPanicLogType, *(*result.Messages)[0].Type)
 	assert.Equal(t, "10", (*(*result.Messages)[0].Fields)["kernel.panic"])
+	assert.Equal(t, "node-3", (*(*result.Messages)[0].Fields)["host"])
 	assert.Nil(t, (*result.Messages)[0].Timestamp)
 
 	select {
@@ -265,11 +266,11 @@ func TestKernelPanicAction_Start_SetsRebootDelayBeforeTrigger(t *testing.T) {
 		},
 	}
 
-	result, err := action.Start(context.Background(), &KernelPanicState{PanicTimeout: 30, RebootAfter: 30})
+	result, err := action.Start(context.Background(), &KernelPanicState{PanicTimeout: 30, RebootAfter: 30, Hostname: "node-3"})
 
 	require.NoError(t, err)
 	assert.Equal(t, []string{"set 30"}, calls)
-	assert.Equal(t, "kernel.panic is 30", (*result.Messages)[0].Message)
+	assert.Equal(t, "Kernel panic scheduled on node-3. The host reboots on its own 30 seconds after it.", (*result.Messages)[0].Message)
 	select {
 	case <-triggered:
 	case <-time.After(time.Second):
@@ -358,16 +359,17 @@ func TestKernelPanicMessages(t *testing.T) {
 		panicTimeout int
 		want         string
 	}{
-		{10, "Kernel panic scheduled. The host reboots on its own 10 seconds after it."},
-		{0, "Kernel panic scheduled. The host won't reboot on its own."},
-		{-1, "Kernel panic scheduled. The host reboots right after it."},
+		{10, "Kernel panic scheduled on node-3. The host reboots on its own 10 seconds after it."},
+		{0, "Kernel panic scheduled on node-3. The host won't reboot on its own."},
+		{-1, "Kernel panic scheduled on node-3. The host reboots right after it."},
 	}
 	for _, tt := range tests {
 		t.Run(strconv.Itoa(tt.panicTimeout), func(t *testing.T) {
-			messages := *kernelPanicMessages(tt.panicTimeout)
+			messages := *kernelPanicMessages("node-3", tt.panicTimeout)
 			require.Len(t, messages, 1)
 			assert.Equal(t, tt.want, messages[0].Message)
 			assert.Equal(t, strconv.Itoa(tt.panicTimeout), (*messages[0].Fields)["kernel.panic"])
+			assert.Equal(t, "node-3", (*messages[0].Fields)["host"])
 		})
 	}
 }

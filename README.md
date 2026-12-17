@@ -141,6 +141,12 @@ Under the hood start `ip` or `tc` is used to reconfigure the network stack and `
 
 All needed binaries are included in the extension container image.
 
+### Kernel panic attack
+
+The kernel panic attack runs `nsenter` as the root user to enter the host's mount namespace (of PID 1) and writes to `/proc/sysrq-trigger` there. With "Force reboot after" set, it also writes the delay to `/proc/sys/kernel/panic` the same way. For this the following capabilities are needed: `CAP_SYS_ADMIN`, `CAP_SYS_CHROOT`, `CAP_SYS_PTRACE`, `CAP_SETUID`, `CAP_SETGID`.
+
+In Kubernetes, the pod needs `hostPID: true`, so that PID 1 is the host's init process. The helm chart sets it and grants the capabilities above by default. The host itself needs a shell (`sh`).
+
 ## Removing some of the capabilities in Kubernetes/containers
 
 In case you want to reduce the default capabilities of this extension, remove them from the helm values and use a custom image which doesn't set the capability on the executable.
