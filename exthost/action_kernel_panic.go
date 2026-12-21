@@ -124,7 +124,7 @@ func (a *KernelPanicAction) Describe() action_kit_api.ActionDescription {
 			{
 				Name:         "allowWithoutReboot",
 				Label:        allowWithoutRebootLabel,
-				Description:  new("Only matters if '" + rebootAfterLabel + "' is empty. A host whose `kernel.panic` is `0` stays down after the panic until someone restarts it. The attack skips such hosts unless this is on."),
+				Description:  new("Only matters if \"" + rebootAfterLabel + "\" is empty. A host whose `kernel.panic` is `0` stays down after the panic until someone restarts it. The attack skips such hosts unless this is on."),
 				Type:         action_kit_api.ActionParameterTypeBoolean,
 				DefaultValue: new("false"),
 				Required:     new(true),
