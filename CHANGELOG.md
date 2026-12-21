@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- feat: new "Trigger kernel panic" attack crashes a Linux host through `/proc/sysrq-trigger`. "Force reboot after" sets how long after the panic the host reboots. The attack fails before the panic on hosts with `kernel.panic=0`, which wouldn't reboot on their own, unless "Allow host to stay down" is on. Works with the default, unprivileged Helm install (#329)
+
 ## v1.11.5
 
 ### Dependency updates
