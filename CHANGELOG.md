@@ -1,5 +1,20 @@
 # Changelog
 
+## v1.11.5
+
+### Dependency updates
+
+- dns-inject v0.2.13 → v0.2.15
+- github.com/steadybit/discovery-kit/go/discovery_kit_api v1.8.0 → v1.9.0
+- go.opentelemetry.io/proto/otlp v1.11.1 → v1.12.0
+- golang.org/x/net v0.63.0 → v0.64.0
+- google.golang.org/genproto/* v0.0.0-20261202194610-22e8acf14972 → v0.0.0-20261208174415-ec42e8b014cb (2 modules)
+- k8s.io/api v0.37.3 → v0.37.4
+- k8s.io/apimachinery v0.37.3 → v0.37.4
+- k8s.io/streaming v0.37.3 → v0.37.4
+- runc v1.6.0 → v1.6.1
+- transparent-proxy v1.3.1 → v1.3.2
+
 ## v1.11.4
 
 - chore(deps): bump github.com/getkin/kin-openapi to v0.154.0
