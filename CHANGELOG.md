@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- fix: release binaries are no longer built with coverage instrumentation; it was meant for e2e test builds only
+
 ## v1.12.0
 
 - feat: new "Trigger kernel panic" attack crashes a Linux host and reboots it after a configurable delay (#329)
